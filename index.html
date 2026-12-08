@@ -165,6 +165,7 @@ h3.sec{font-weight:400;font-size:18px;margin:6px 0 10px}
 .pl input{width:22px;height:22px;accent-color:var(--acc)}
 .pl.done span{text-decoration:line-through;color:var(--sub)}
 .pl span{flex:1}
+.pl .calmark{flex:none;width:22px;height:22px;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--acc);color:var(--panel);border-radius:4px}
 .pd{font-size:13px;color:var(--sub);margin:12px 0 0}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .big{font-size:clamp(30px,8vw,40px);font-weight:700;line-height:1.1}
@@ -315,7 +316,19 @@ function render(){
 /* ---------- ホーム ---------- */
 const noMoney=()=>{const ex=all('exp');if(!ex.length)return 0;const set=new Set(ex.map(e=>e.date));let d=ex.map(e=>e.date).sort()[0],n=0;const t=today();while(d<t){if(!set.has(d))n++;d=add(d,1)}return n};
 const tickets=()=>1+noMoney()-S().used;
-const upcoming=()=>all('plan').filter(p=>!p.done&&p.date>=today()).sort((a,b)=>(a.date+(a.time||'99')).localeCompare(b.date+(b.time||'99')));
+/* ---------- Googleカレンダー（サイト版のみ。Apps Scriptの中継URLから読む） ---------- */
+const SITE=/github\.io$/.test(location.hostname)||location.protocol==='file:';
+let CAL=[];try{CAL=JSON.parse(localStorage.getItem('myroom-cal')||'[]')||[]}catch(e){CAL=[]}
+const calUrl=()=>{try{return localStorage.getItem('myroom-calurl')||''}catch(e){return''}};
+const okCal=u=>/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec/.test(u||'');
+let calAt=0,calErr='';
+async function loadCal(quiet){const u=calUrl();if(!SITE||!okCal(u))return;
+  try{const r=await fetch(u);const j=await r.json();if(!Array.isArray(j.events))throw 0;
+    CAL=j.events.filter(e=>e&&e.title&&!/祝日|Holiday|誕生日|Birthday/i.test(e.cal||'')).map(e=>{const st=new Date(e.start);return{id:'cal_'+e.start+'_'+e.title,t:'plan',title:String(e.title).slice(0,80),date:ymd(st),time:e.allDay?'':pad(st.getHours())+':'+pad(st.getMinutes()),done:false,cal:true}}).filter(e=>!isNaN(pd(e.date)));
+    try{localStorage.setItem('myroom-cal',JSON.stringify(CAL))}catch(e){}calAt=Date.now();calErr='';if(!busyInput())render();if(!quiet)toast('カレンダーの予定を'+CAL.length+'件読み込みました')}
+  catch(e){calErr='読み込めませんでした';if(!quiet)toast('カレンダーを読み込めませんでした。URLを確認してください')}}
+const plansAll=()=>[...all('plan'),...(SITE?CAL:[])];
+const upcoming=()=>plansAll().filter(p=>!p.done&&p.date>=today()).sort((a,b)=>(a.date+(a.time||'99')).localeCompare(b.date+(b.time||'99')));
 function line(){const h=new Date().getHours(),t=today(),tp=upcoming().filter(p=>p.date===t),tm=upcoming().filter(p=>p.date===add(t,1));
   if(tp.length)return`今日は「${esc(tp[0].title)}」があるよ。${tp.length>1?'ほかにも'+(tp.length-1)+'件。':''}忘れずにね。${h<12?'いってらっしゃい。':''}`;
   if(tm.length&&h>=17)return`明日は「${esc(tm[0].title)}」だよ。今日は早めに休もうね。`;
@@ -373,8 +386,8 @@ function vDiary(){const d=dDate,dd=day(d),m=sub.diary,t=today();
     return h+`<section class="card"><h3 class="sec dot">日記</h3><label class="f">気分</label><div class="moods">${MOODS.map(x=>`<button class="chip" data-mood="${x}" aria-pressed="${dd.mood===x}">${x}</button>`).join('')}</div>
     <label class="f" for="dtx">今日のこと</label><textarea class="in" id="dtx" style="min-height:180px" placeholder="早起きできた。ジムに行けた。…">${esc(dd.diary||'')}</textarea><div style="text-align:right;margin-top:10px"><button class="btn pri" data-act="savediary">保存する</button></div></section>
     <section class="card"><h3 class="sec dot">日記一覧</h3>${ds.length?ds.map(x=>`<button class="past" data-jump="${x.date}"><small>${jp(x.date)}${x.mood?'・'+esc(x.mood):''}</small>${esc(x.diary.slice(0,60))}${x.diary.length>60?'…':''}</button>`).join(''):'<div class="empty">ほかの日の日記はまだありません</div>'}</section>`}
-  if(m==='plan'){const ps=all('plan').sort((a,b)=>(a.date+(a.time||'99')).localeCompare(b.date+(b.time||'99')));const fut=ps.filter(p=>p.date>=t),past=ps.filter(p=>p.date<t).reverse().slice(0,15);let last='';
-    const row=p=>{const hd=p.date!==last?`<div class="pd">${p.date===t?'今日・':p.date===add(t,1)?'明日・':''}${jp(p.date)}</div>`:'';last=p.date;return hd+`<div class="pl${p.done?' done':''}"><input type="checkbox" data-done="${p.id}" ${p.done?'checked':''} aria-label="完了"><span>${p.time?`<b>${esc(p.time)}</b> `:''}${esc(p.title)}</span><button class="mini" data-del="${p.id}" aria-label="削除">${BIN}</button></div>`};
+  if(m==='plan'){const ps=plansAll().sort((a,b)=>(a.date+(a.time||'99')).localeCompare(b.date+(b.time||'99')));const fut=ps.filter(p=>p.date>=t),past=ps.filter(p=>p.date<t).reverse().slice(0,15);let last='';
+    const row=p=>{const hd=p.date!==last?`<div class="pd">${p.date===t?'今日・':p.date===add(t,1)?'明日・':''}${jp(p.date)}</div>`:'';last=p.date;return hd+(p.cal?`<div class="pl"><span class="calmark" aria-label="Googleカレンダー">G</span><span>${p.time?`<b>${esc(p.time)}</b> `:''}${esc(p.title)}</span></div>`:`<div class="pl${p.done?' done':''}"><input type="checkbox" data-done="${p.id}" ${p.done?'checked':''} aria-label="完了"><span>${p.time?`<b>${esc(p.time)}</b> `:''}${esc(p.title)}</span><button class="mini" data-del="${p.id}" aria-label="削除">${BIN}</button></div>`)};
     return h+`<section class="card"><h3 class="sec dot">これからの予定</h3>${fut.length?fut.map(row).join(''):'<div class="empty">右下の＋から予定を追加できます</div>'}</section>${past.length?`<section class="card"><h3 class="sec dot">過去の予定</h3>${(last='',past.map(row).join(''))}</section>`:''}`}
   const ws=all('day').filter(x=>x.weight!=null&&x.weight!=='').sort((a,b)=>a.date.localeCompare(b.date)),lw=ws[ws.length-1],pw=ws[ws.length-2];
   return h+`<section class="card"><h3 class="sec dot">体重</h3><p class="sub" style="margin:0 0 10px">日ごとの体重を記録して、推移をグラフで見られます</p>
@@ -554,10 +567,13 @@ function gachaSheet(){const tk=tickets();sheet('ガチャ',`<div class="gacha"><
     setTimeout(()=>{const n={...S(),used:S().used+1};if(r.k==='o')n.owned=[...n.owned,r.i];else{n.ownedDecor=[...(n.ownedDecor||[]),r.i];n.decor=[...n.decor,r.i]}put('settings',n);
       b.querySelector('#gres').innerHTML=`${r.k==='o'?`<div style="width:64px">${sprite(false,r.i)}</div>`:''}<p class="dot" style="font-size:20px;margin:4px 0">「${esc(r.n)}」が出た！</p><p class="sub" style="margin:0">${r.k==='o'?'お着替えから着られます':'部屋に飾りました'}</p>`;const g=b.querySelector('#gbtn');g.disabled=tickets()<1;g.textContent='もう1回'},1600)}})}
 function setSheet(){const s=S();sheet('設定',`<form id="sf"><label class="f" for="sn">キャラクターの名前</label><input class="in" id="sn" value="${esc(s.name)}" maxlength="16"><div style="text-align:right;margin-top:10px"><button class="btn pri">保存</button></div></form>
+  ${SITE?`<label class="f" for="cu">Googleカレンダー連携</label><p class="sub" style="margin:0 0 8px">Apps Scriptで作った中継のURL（https://script.google.com/macros/s/…/exec）を貼ると、カレンダーの予定がホームと日記の「予定」に出ます。${calAt?'最終読み込み '+new Date(calAt).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'})+'・'+CAL.length+'件':CAL.length?'前回読み込んだ'+CAL.length+'件を表示中':''}${calErr?'（'+calErr+'）':''}</p><input class="in" id="cu" type="url" value="${esc(calUrl())}" placeholder="https://script.google.com/macros/s/…/exec"><div class="chips" style="margin:8px 0 6px"><button class="btn pri" id="cus" type="button">保存して読み込む</button>${calUrl()?'<button class="btn" id="cud" type="button">連携をやめる</button>':''}</div>`:''}
   <label class="f">バックアップ</label><p class="sub" style="margin:0 0 8px">全データをテキストでコピーできます。メモ帳などに貼って保管してください。</p><button class="btn" id="cp">データをコピー</button>
   <label class="f" for="imp">バックアップから戻す</label><textarea class="in" id="imp" placeholder="コピーしたデータを貼り付け"></textarea><button class="btn" id="impb" style="margin-top:8px">読み込む</button>
   <p class="sub" id="sy">${col?'このアプリのデータはあなたのアカウントに保存され、ほかの端末でも同じ内容が見られます。':'データはこのスマホの中だけに保存されます。機種変更やブラウザのデータ削除で消えるので、ときどき「データをコピー」でバックアップしてください。claude.ai版のデータは、あちらの設定で「データをコピー」して、下に貼り付けると移せます。'}</p>`,b=>{
   b.querySelector('#sf').onsubmit=e=>{e.preventDefault();put('settings',{...S(),name:b.querySelector('#sn').value.trim()||'ここ'});close()};
+  b.querySelector('#cus')?.addEventListener('click',()=>{const u=b.querySelector('#cu').value.trim();if(!okCal(u)){toast('https://script.google.com/macros/s/…/exec の形のURLを貼ってください');return}try{localStorage.setItem('myroom-calurl',u)}catch(e){}close();loadCal()});
+  b.querySelector('#cud')?.addEventListener('click',()=>{try{localStorage.removeItem('myroom-calurl');localStorage.removeItem('myroom-cal')}catch(e){}CAL=[];close();render();toast('カレンダー連携をやめました')});
   b.querySelector('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(items));toast('コピーしました')}catch(e){b.querySelector('#imp').value=JSON.stringify(items);toast('下の欄に出しました。手動でコピーしてください')}};
   b.querySelector('#impb').onclick=()=>{try{const o=JSON.parse(b.querySelector('#imp').value);let n=0;for(const[k,v]of Object.entries(o))if(v&&typeof v==='object'&&typeof v.t==='string'){put(k,v);n++}toast(n+'件を読み込みました');close()}catch(e){toast('読み込めませんでした')}}})}
 
@@ -603,6 +619,7 @@ document.addEventListener('submit',e=>{if(e.target.id==='qf'){e.preventDefault()
 $('#fab').onclick=()=>{if(view==='money')expSheet();else if(view==='diary')sub.diary==='plan'?planSheet():logSheet();else if(sub.sns==='bm')bmSheet();else postSheet()};
 $('#setBtn').onclick=setSheet;
 setInterval(()=>{if(view==='home'&&$('#sheet').hidden)render()},30000);
+loadCal(true);setInterval(()=>loadCal(true),15*60000);addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-calAt>5*60000)loadCal(true)});
 render();
 
 /* ---------- 同期の準備（Claudeも読める場所に保存。Obsidianへの記録に使う） ---------- */
