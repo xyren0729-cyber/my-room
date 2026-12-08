@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <title>マイルーム手帳</title>
-<meta name="claude:search" content="自分専用の生活アプリ。ドット絵のキャラクターが住む部屋のホーム画面に、今日の予定・天気・歩数が並び、自分だけのSNS（投稿・画像一覧・XのURLを貯めるブックマーク）、日記（行動記録・予定・体重グラフ）、家計簿（カテゴリ別・日ごとのカレンダー）がひとつにまとまっています。ノーマネーデーでガチャ券がたまり、着替えや部屋の飾りが増えます。たまごっちや手帳アプリのような、グレーのレトロなUI。">
+<meta name="claude:search" content="自分専用の生活アプリ。ドット絵のキャラクターが住む部屋のホーム画面に、今日の予定・天気・今月使えるお金が並び、自分だけのSNS（投稿・画像一覧・XのURLを貯めるブックマーク）、日記（行動記録・予定・体重グラフ）、家計簿（カテゴリ別・日ごとのカレンダー）がひとつにまとまっています。ノーマネーデーでガチャ券がたまり、着替えや部屋の飾りが増えます。たまごっちや手帳アプリのような、グレーのレトロなUI。">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -330,7 +330,7 @@ function vHome(){const s=S(),t=today(),dd=day(t),now=new Date(),h=now.getHours()
   <div class="row"><b class="dot">今の衣装</b><button class="v" data-act="wear">${esc(OUT[s.outfit].n)}</button></div>
   <div class="row"><b class="dot">ガチャ券</b><button class="v" data-act="gacha">${tickets()}枚 <span class="sub">ノーマネーデー ${noMoney()}日分</span></button></div>
   <div class="row"><b class="dot">今月あと</b><button class="v" data-go="money" data-sub="rec">${(l=>`<span style="${l<0?'color:var(--neg)':''}">${yenS(l)}</span> <span class="sub">使える</span>`)(stats(today().slice(0,7)).left)}</button></div>
-  <div class="row"><b class="dot">今日の歩数</b><button class="v" data-act="wx">${dd.steps?Number(dd.steps).toLocaleString('ja-JP')+'歩':'<span class="sub">タップして入力</span>'}</button></div></section>
+</section>
   <section class="card room">${room()}<div class="chara"><div>${sprite(false)}</div><div class="shut">${sprite(true)}</div></div>
   <div class="clock dot"><div class="t">${hm}</div><div class="sub">${now.getMonth()+1}月${now.getDate()}日 ${WD[now.getDay()]}</div></div>
   <div class="nameplate dot">${esc(s.name)}</div></section>
@@ -365,7 +365,7 @@ const BIN='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="c
 const MOODS=['とてもいい','いい','ふつう','つかれた','しょんぼり'];
 function vDiary(){const d=dDate,dd=day(d),m=sub.diary,t=today();
   let h=`<div class="datebar"><button class="btn" data-dd="-1" aria-label="前の日">‹</button><h2 class="dot">${jp(d)}</h2><button class="btn" data-dd="1" aria-label="次の日">›</button></div>
-  <div class="wx">${dd.weather?`<span>${esc(dd.weather)}</span><span>${esc(dd.hi??'')}° / ${esc(dd.lo??'')}°</span>`:'<span class="sub">天気は未入力</span>'}${dd.steps?`<span class="sub">${Number(dd.steps).toLocaleString('ja-JP')}歩</span>`:''}<button class="mini" data-act="wx" style="text-decoration:underline">編集</button>${d!==t?'<button class="mini" data-dd="0" style="text-decoration:underline">今日へ</button>':''}</div>
+  <div class="wx">${dd.weather?`<span>${esc(dd.weather)}</span><span>${esc(dd.hi??'')}° / ${esc(dd.lo??'')}°</span>`:'<span class="sub">天気は未入力</span>'}<button class="mini" data-act="wx" style="text-decoration:underline">編集</button>${d!==t?'<button class="mini" data-dd="0" style="text-decoration:underline">今日へ</button>':''}</div>
   <div class="tabs" role="group">${[['log','記録'],['note','日記'],['plan','予定（'+upcoming().length+'）'],['health','健康']].map(([k,n])=>`<button data-sub2="${k}" aria-pressed="${m===k}">${n}</button>`).join('')}</div>`;
   if(m==='log'){const ls=all('log').filter(l=>l.date===d).sort((a,b)=>(a.start||'').localeCompare(b.start||''));
     return h+`<section class="card"><div style="display:flex;justify-content:space-between"><h3 class="sec dot">記録 <span class="sub">${ls.length}件</span></h3></div>${ls.length?`<ul class="tl">${ls.map(l=>`<li><div><time>${esc(l.start||'')}${l.end?'–'+esc(l.end):''}</time><b>${esc(l.title)}</b>${l.note?`<small>${esc(l.note)}</small>`:''}</div><button class="mini" data-del="${l.id}" aria-label="削除">${BIN}</button></li>`).join('')}</ul>`:'<div class="empty">右下の＋から、起床・授業・バイトなどやったことを記録できます</div>'}</section>`}
@@ -538,11 +538,11 @@ function logSheet(){const n=new Date();sheet(jp(dDate)+'の記録',`<form id="lf
     b.querySelector('#lf').onsubmit=e=>{e.preventDefault();put(nid('log'),{t:'log',date:dDate,start:b.querySelector('#ls').value,end:b.querySelector('#le').value,title:b.querySelector('#lt').value.trim(),note:b.querySelector('#ln').value.trim()});close()}})}
 function planSheet(){sheet('予定を追加',`<form id="plf"><label class="f" for="pt">予定</label><input class="in" id="pt" required placeholder="例：整理券を取る"><div class="grid2"><div><label class="f" for="pdt">日付</label><input class="in" id="pdt" type="date" value="${dDate<today()?today():dDate}"></div><div><label class="f" for="ptm">時間（任意）</label><input class="in" id="ptm" type="time"></div></div><div style="text-align:right;margin-top:14px"><button class="btn pri">追加</button></div></form>`,b=>{
   b.querySelector('#plf').onsubmit=e=>{e.preventDefault();put(nid('plan'),{t:'plan',title:b.querySelector('#pt').value.trim(),date:b.querySelector('#pdt').value||today(),time:b.querySelector('#ptm').value,done:false});close();toast('予定を追加しました')}})}
-function wxSheet(){const d=view==='diary'?dDate:today(),dd=day(d);sheet(jp(d)+'の天気・歩数',`<form id="xf"><label class="f">天気</label><div class="chips" id="xw">${['晴れ','晴れ時々曇り','曇り','曇り時々雨','雨','雪'].map(w=>`<button type="button" class="chip" data-w="${w}" aria-pressed="${dd.weather===w}">${w}</button>`).join('')}</div>
+function wxSheet(){const d=view==='diary'?dDate:today(),dd=day(d);sheet(jp(d)+'の天気',`<form id="xf"><label class="f">天気</label><div class="chips" id="xw">${['晴れ','晴れ時々曇り','曇り','曇り時々雨','雨','雪'].map(w=>`<button type="button" class="chip" data-w="${w}" aria-pressed="${dd.weather===w}">${w}</button>`).join('')}</div>
   <div class="grid2"><div><label class="f" for="xh">最高気温</label><input class="in" id="xh" type="number" inputmode="decimal" value="${esc(dd.hi??'')}"></div><div><label class="f" for="xl">最低気温</label><input class="in" id="xl" type="number" inputmode="decimal" value="${esc(dd.lo??'')}"></div></div>
-  <label class="f" for="xs">歩数</label><input class="in" id="xs" type="number" inputmode="numeric" value="${esc(dd.steps??'')}" placeholder="ヘルスケアの歩数を入れてください"><div style="text-align:right;margin-top:14px"><button class="btn pri">保存</button></div></form>`,b=>{
+  <div style="text-align:right;margin-top:14px"><button class="btn pri">保存</button></div></form>`,b=>{
   let w=dd.weather||'';b.querySelector('#xw').onclick=e=>{const c=e.target.closest('[data-w]');if(!c)return;w=c.dataset.w;b.querySelectorAll('#xw .chip').forEach(x=>x.setAttribute('aria-pressed',x===c))};
-  b.querySelector('#xf').onsubmit=e=>{e.preventDefault();setDay(d,{weather:w,hi:b.querySelector('#xh').value,lo:b.querySelector('#xl').value,steps:b.querySelector('#xs').value});close()}})}
+  b.querySelector('#xf').onsubmit=e=>{e.preventDefault();setDay(d,{weather:w,hi:b.querySelector('#xh').value,lo:b.querySelector('#xl').value});close()}})}
 function wearSheet(){const s=S();sheet('お着替え',`<div class="wear">${OUT.map((o,i)=>`<button data-o="${i}" aria-pressed="${s.outfit===i}" ${s.owned.includes(i)||o.free?'':'disabled'}><div style="width:48px">${sprite(false,i)}</div>${s.owned.includes(i)||o.free?esc(o.n):'？？？'}</button>`).join('')}</div><label class="f">髪の色</label><div class="sw">${HAIR.map((h,i)=>`<button data-h="${i}" style="background:${h[0]}" aria-pressed="${s.hair===i}" aria-label="髪色${i+1}"></button>`).join('')}</div><p class="sub">ロックされた服はガチャで手に入ります。</p>`,b=>{
   b.onclick=e=>{const o=e.target.closest('[data-o]'),h=e.target.closest('[data-h]');if(o&&!o.disabled){put('settings',{...S(),outfit:+o.dataset.o});wearSheet()}if(h){put('settings',{...S(),hair:+h.dataset.h});wearSheet()}}})}
 function decorSheet(){const s=S();sheet('もようがえ',`<div class="chips">${Object.entries(DECOR).map(([k,n])=>`<button class="chip" data-k="${k}" aria-pressed="${s.decor.includes(k)}" ${(s.ownedDecor||[]).includes(k)?'':'disabled style="opacity:.45"'}>${(s.ownedDecor||[]).includes(k)?n:'？？？'}</button>`).join('')}</div><p class="sub">持っている飾りをタップすると、部屋に置いたり片づけたりできます。飾りはガチャで手に入ります。</p>`,b=>{
