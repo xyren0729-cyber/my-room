@@ -324,7 +324,7 @@ function line(){const h=new Date().getHours(),t=today(),tp=upcoming().filter(p=>
   return h<11?'おはよう。今日の予定はまだないよ。のんびりいこう。':'今日はとくに予定なし。気になったものはブックマークしておいてね。'}
 function vHome(){const s=S(),t=today(),dd=day(t),now=new Date(),h=now.getHours(),up=upcoming();
   const st=h<6?'おやすみ中':h<10?'おはよう':h<18?'お手伝い中だよ':'のんびり中';
-  const hm=`${h<12?'AM':'PM'} ${(h%12)||12}:${pad(now.getMinutes())}`;
+  const hm=`${h}:${pad(now.getMinutes())}`;
   return`<section class="card stat"><h2 class="dot">${esc(s.name)}<small>■ ${st}</small></h2><div class="when dot">${jp(t)}　${hm}</div>
   <div class="row"><b class="dot">今日の天気</b><button class="v" data-act="wx">${dd.weather?esc(dd.weather)+'　'+(dd.hi!=null&&dd.hi!==''?esc(dd.hi)+'℃':'')+' <span class="sub">'+(dd.lo!=null&&dd.lo!==''?esc(dd.lo)+'℃':'')+'</span>':'<span class="sub">タップして入力</span>'}</button></div>
   <div class="row"><b class="dot">今の衣装</b><button class="v" data-act="wear">${esc(OUT[s.outfit].n)}</button></div>
