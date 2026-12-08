@@ -66,7 +66,7 @@ textarea.in{min-height:110px;resize:vertical}
 .row button.v{border:0;background:none;text-align:left;padding:4px 0;min-height:40px;font-size:17px}
 .room{position:relative;padding:0;overflow:hidden}
 .room svg.scene{display:block;width:100%;height:auto}
-.chara{position:absolute;left:58%;bottom:13%;width:17%;animation:bob 2.4s steps(2) infinite}
+.chara{position:absolute;left:44%;bottom:12%;width:19%;animation:bob 2.4s steps(2) infinite}
 .chara .shut{position:absolute;inset:0;animation:blink 4.2s steps(1) infinite;opacity:0}
 .chara svg{width:100%;height:auto;display:block}
 @keyframes bob{50%{transform:translateY(-3%)}}
@@ -256,14 +256,14 @@ const setDay=(d,patch)=>put('day_'+d,{...day(d),...patch});
 const setSync=t=>{$('#sync').textContent=t};
 
 /* ---------- ドット絵キャラ（オリジナル） ---------- */
-const SPR=["....kkkkkkkk....","..kkhhhhhhhhkk..",".khhhhhhhhhhhhk.",".khhhhhhhhhhhhk.","khhhHhhhhhhHhhhk","khhHsshhhhsshHhk","khHssssssssssHhk","khHswesssswesHhk","khHseesssseesHhk","khHcsssssssscHhk","khhHsssmmsssHhhk",".khhkkssssskkhk.","..kkooowwoookk..",".kooooowwoooook.","kooOooowwoooOook","ksoOooooooooOosk","kssOooooooooOssk",".kkOOOOOOOOOOkk.","..kppppkkppppk..","..kpppk..kpppk..","..kbbbk..kbbbk..","..kkkkk..kkkkk.."];
-const HAIR=[['#dcd8e2','#a9a3b5'],['#3a3340','#221e27'],['#8a5a3c','#5e3c27'],['#e8c76a','#b8963f'],['#e7a1b6','#b97086'],['#7d9ccf','#56739f']];
-const OUT=[{n:'グレーパーカー',o:'#8d8a96',O:'#6c6975',p:'#45424d',b:'#2b2833'},{n:'緑ジャージ',o:'#4f7a5c',O:'#3a5c45',p:'#2f4a38',b:'#222'},{n:'白シャツ',o:'#f4f2f6',O:'#cfcbd6',p:'#4a5070',b:'#3b2f2a'},{n:'藤色ニット',o:'#b3a6d6',O:'#8f81b8',p:'#4b4561',b:'#2b2833'},{n:'赤いコート',o:'#b5484a',O:'#8c3436',p:'#2e2b33',b:'#1d1b20'},{n:'パジャマ',o:'#a9c6e0',O:'#87a6c2',p:'#a9c6e0',b:'#e9e6ee'},{n:'レインコート',o:'#e8c24a',O:'#c29d2c',p:'#3f4a5a',b:'#2c3440'},{n:'黒スーツ',o:'#2f2d36',O:'#1c1b21',p:'#2f2d36',b:'#111'}];
+const SPR=[".....kkkkkkkkkk.....", "...kkhhhhhhhhhhkk...", "..khhhhhhhhhhhhhhk..", ".khhhhhhhhhhhhhhhhk.", ".khhhhhhhHHhhhhhhhk.", "khhhhhhhHssHhhhhhhhk", "khhhhhhHssssHhhhhhhk", "khhhhhHssssssHhhhhhk", "khhhhHssssssssHhhhhk", "khhhHssssssssssHhhhk", ".khhskkksssskkkshhk.", ".khhsssssssssssshhk.", ".khSskkksssskkksShk.", ".kgSseewsssseewsSgk.", ".kkScsssssssssscSkk.", "..kssssksssskssssk..", "..ksssssmmmmsssssk..", "...kssssssssssssk...", "...khkksssssskkhk...", ".koooooossssooooook.", "kooooooooSSooooooook", "koOooooooOOooooooOok", "koOooooooooooooooOok", "ksOooooooooooooooOsk", "kssOooooooooooooOssk", ".kkOOOOOOOOOOOOOOkk.", "..kppppppkkppppppk..", "..kpppppk..kpppppk..", "..kbbbbbk..kbbbbbk..", "..kkkkkkk..kkkkkkk.."];
+const HAIR=[['#4a342b','#2c1e19'],['#dcd8e2','#a9a3b5'],['#3a3340','#221e27'],['#8a5a3c','#5e3c27'],['#e8c76a','#b8963f'],['#e7a1b6','#b97086'],['#7d9ccf','#56739f']];
+const OUT=[{n:'グレーVネック',o:'#6e6b74',O:'#55525b',p:'#2f2d36',b:'#1d1b20'},{n:'緑ジャージ',o:'#4f7a5c',O:'#3a5c45',p:'#2f4a38',b:'#222'},{n:'白シャツ',o:'#f4f2f6',O:'#cfcbd6',p:'#4a5070',b:'#3b2f2a'},{n:'藤色ニット',o:'#b3a6d6',O:'#8f81b8',p:'#4b4561',b:'#2b2833'},{n:'赤いコート',o:'#b5484a',O:'#8c3436',p:'#2e2b33',b:'#1d1b20'},{n:'パジャマ',o:'#a9c6e0',O:'#87a6c2',p:'#a9c6e0',b:'#e9e6ee'},{n:'レインコート',o:'#e8c24a',O:'#c29d2c',p:'#3f4a5a',b:'#2c3440'},{n:'黒スーツ',o:'#2f2d36',O:'#1c1b21',p:'#2f2d36',b:'#111'}];
 function sprite(shut,o){const s=S(),h=HAIR[s.hair]||HAIR[0],f=OUT[o??s.outfit]||OUT[0];
-  const pal={k:'#2b2833',h:h[0],H:h[1],s:'#f6dccb',e:'#3b3550',w:'#fff',c:'#f2a7a7',m:'#c76b6b',o:f.o,O:f.O,p:f.p,b:f.b};let r='';
-  SPR.forEach((row,y)=>{for(let x=0;x<16;x++){let c=row[x];if(shut&&(c==='e'||c==='w'))c=y===8?'k':'s';if(c!=='.')r+=`<rect x="${x}" y="${y}" width="1.04" height="1.04" fill="${pal[c]}"/>`}});
-  return`<svg viewBox="0 0 16 22" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`}
-const face=()=>`<svg viewBox="1 0 14 14" width="46" height="46" shape-rendering="crispEdges">${sprite(false).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg>`;
+  const pal={k:'#2b2833',h:h[0],H:h[1],s:'#f6dccb',S:'#e9c6b3',e:'#2b2833',w:'#fff',c:'#f2b4a8',m:'#c76b6b',g:'#d9d6de',o:f.o,O:f.O,p:f.p,b:f.b};let r='';const W=SPR[0].length,H=SPR.length;
+  SPR.forEach((row,y)=>{for(let x=0;x<W;x++){let c=row[x];if(shut&&(c==='e'||c==='w'))c='s';if(c!=='.')r+=`<rect x="${x}" y="${y}" width="1.04" height="1.04" fill="${pal[c]}"/>`}});
+  return`<svg viewBox="0 0 ${W} ${H}" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`}
+const face=()=>`<svg viewBox="1 0 18 19" width="46" height="46" shape-rendering="crispEdges">${sprite(false).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg>`;
 
 /* ---------- 部屋 ---------- */
 const DECOR={plant:'観葉植物',poster:'星のポスター',cat:'ねこクッション',lights:'ガーランド',globe:'地球儀',frame:'写真立て'};
